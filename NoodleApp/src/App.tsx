@@ -1,11 +1,10 @@
 import { FontNoodleSVG } from './FontNoodle/FontNoodle.tsx'
 import "./App.css"
-import { Paletteable } from './FontNoodle/Palette.tsx'
 import { mainFile, undoManager } from "./DataStorage.ts"
 import { observer } from "mobx-react-lite"
-import { Button, BaseIcon, NotificationIndicator, IconButton, Slider } from "@sasakiassociates/powder-ds-components"
-import { AccordionStandard, Body, ColorField, InputoutputPill, NumberField, Panel, TextField, Title } from '@strategies/ui'
-import { PiGearBold, PiLightbulbBold, PiPaletteBold, PiPlusBold, PiSlidersHorizontalBold, PiTextAaBold } from "react-icons/pi"
+import { Button, BaseIcon, NotificationIndicator, IconButton, Slider, FormInput, InputNumeric, FormInputDropdown, ColorPicker, ColorSwatchPicker, Accordion } from "@sasakiassociates/powder-ds-components"
+import { AccordionStandard, Body, Panel, Title } from '@strategies/ui'
+import { PiGearBold, PiPaletteBold, PiPlusBold, PiSlidersHorizontalBold, PiTextAaBold } from "react-icons/pi"
 import { colorPalettes } from './FontNoodle/Storage.tsx'
 import { SwatchPicker } from './SwatchPicker.tsx'
 import chroma from "chroma-js"
@@ -84,7 +83,7 @@ function NoodleTheFonts() {
           <Title>Noodle</Title>
           <Body>
             <section className="controls">
-              <TextField title="Preset Name" onChange={v => settings.setTabName(v)} value={settings.tabName}></TextField>
+              <FormInput label="Preset Name" defaultValue={settings.tabName} onChange={v => settings.setTabName(v)} />
               <Button leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
             </section>
           </Body>
@@ -94,18 +93,22 @@ function NoodleTheFonts() {
           <Body>
             <section className="controls">
               <section className="Row">
-                <NumberField onChange={v => settings.setLines(v)} value={settings.lines} title="Number of Lines" />
-                <Button onPress={() => settings.setLines(settings.lines + 1)}>+</Button>
-                <Button onPress={() => settings.setLines(settings.lines - 1)}>-</Button>
+                <InputNumeric
+                  label="Number of Lines"
+                  value={settings.lines}
+                  onChange={v => settings.setLines(v)}
+                  minValue={1}
+                  showStepper={true}
+                />
               </section>
               {words.map((e, i) =>
-                <TextField
+                <FormInput
                   key={i}
                   type="text"
                   onChange={v => settings.setWord(i, v)}
-                  value={e}
-                  title={i === 0 ? "Preview Text" : ""}
-                  supportTitle={`Line ${i + 1}`}
+                  defaultValue={e}
+                  label={i === 0 ? "Preview Text" : ""}
+                  supportingTitle={`Line ${i + 1}`}
                 />
               )}
             </section>
@@ -117,48 +120,58 @@ function NoodleTheFonts() {
             <section className="controls">
               <div className="Row">
                 <SwatchPicker color={settings.bgColor} setColor={(v) => settings.setBgColor(v)} />
-                <ColorField name="Background Color" onChange={v => settings.setBgColor(v)} value={bgColor} title="Background Color" />
+                <ColorPicker defaultValue={settings.bgColor} onChange={(v) => settings.setBgColor(v)} />
+                <FormInput name="Background Color" onChange={v => settings.setBgColor(v)} defaultValue={bgColor} label="Background Color" />
                 <Button onPress={() => settings.setBgColor(chroma.random().hex())}>Random</Button>
               </div>
               <section className="Row">
-                <NumberField onChange={v => settings.setSeed(v)} value={seed} title="Seed" />
+                <FormInput onChange={v => settings.setSeed(v)} defaultValue={seed} label="Seed" />
                 <Button onPress={() => settings.setSeed(Math.floor(Math.random() * 1000000))}>Randomise Seed</Button>
               </section>
               <div className="Row" style={{ maxWidth: "300px", flexWrap: "wrap" }}>
-                <PiLightbulbBold />
+                <BaseIcon name="Lightbulb" size="sm" />
                 <div className="TextDiv"><p className="figtree-fonting">Click on a letter to change only its colors.</p>
                   <p className="figtree-fonting">Shift+click to undo.</p></div>
               </div>
-              <InputoutputPill
-                title="Palette"
-                options={[{ children: colorPalettes.map(v => v[0]), group: "" }]}
-                value={colorPalette[0]}
-                onChange={(v: string) => {
-                  const palette = colorPalettes.find(([name]) => name === v)
-
-                  if (palette) {
-                    settings.setColorPalette([v, palette[1]])
-                  }
+              <FormInputDropdown
+                label="Palette"
+                items={colorPalettes.map(([name]) => ({ id: name, label: name }))}
+                selectedKey={colorPalette[0]}
+                onSelectionChange={(key) => {
+                  const palette = colorPalettes.find(([name]) => name === key)
+                  if (palette) settings.setColorPalette([String(key), palette[1]])
                 }}
-                hasClearButton={false}
-                isPill={false}
+                showClear={false}
               />
-              <AccordionStandard >
-                <Title>Complex Settings</Title>
-                <Body>
-                  <div className="controls" style={{ gap: "0px" }}>
-                    <div>
-                      <p>Background Contrast Ratio</p>
-                      <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
-                    </div>
-                    <div>
-                      <p>Available Colors:</p>
-                      <Paletteable bgColor={bgColor} palette={colorPalette[1]} contrast={bgContrast} />
-                    </div>
-                    <div>
-                      <p>Letter Contrast Ratio</p>
-                      <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
-                    </div></div></Body></AccordionStandard>
+              <Accordion
+                title="Complex Settings"
+                body={
+                    <div className="controls" style={{ gap: "0px" }}>
+                      <div>
+                        <p>Background Contrast Ratio</p>
+                        <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
+                      </div>
+                      <div>
+                        <p>Available Colors:</p>
+                        <ColorSwatchPicker
+                          className='colorSwatchPicker'
+                          ariaLabel="Available colors"
+                          columns={4}
+                          size="sm"
+                          options={colorPalette[1].map((color, i) => ({
+                            value: `${i}-${color}`,
+                            color,
+                            ariaLabel: color,
+                            isDisabled: chroma.contrast(bgColor, color) <= bgContrast,
+                          }))}
+                        />
+                      </div>
+                      <div>
+                        <p>Letter Contrast Ratio</p>
+                        <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
+                      </div></div>
+                }
+              />
             </section>
           </Body>
         </Panel>
