@@ -2,9 +2,9 @@ import { FontNoodleSVG } from './FontNoodle/FontNoodle.tsx'
 import "./App.css"
 import { mainFile, undoManager } from "./DataStorage.ts"
 import { observer } from "mobx-react-lite"
-import { Button, BaseIcon, NotificationIndicator, IconButton, Slider, FormInput, InputNumeric, FormInputDropdown, ColorPicker, ColorSwatchPicker, Accordion } from "@sasakiassociates/powder-ds-components"
-import { Body, Panel, Title } from '@strategies/ui'
-import { PiGearBold, PiPaletteBold, PiPlusBold, PiSlidersHorizontalBold, PiTextAaBold } from "react-icons/pi"
+import { useState } from "react"
+import { Button, BaseIcon, NotificationIndicator, IconButton, Slider, FormInput, InputNumeric, FormInputDropdown, ColorPicker, ColorSwatchPicker, Panel } from "@sasakiassociates/powder-ds-components"
+import { PiPlusBold } from "react-icons/pi"
 import { colorPalettes } from './FontNoodle/Storage.tsx'
 import { SwatchPicker } from './SwatchPicker.tsx'
 import chroma from "chroma-js"
@@ -15,6 +15,7 @@ function NoodleTheFonts() {
   const now = new Date();
   const settings = mainFile.activeSettings
   const { words, bgColor, seed, bgContrast, letterContrast, colorPalette, padding } = settings
+  const [showComplex, setShowComplex] = useState(false)
   return (<>
     <div className="TopBar">
       <div className="Row">
@@ -54,15 +55,16 @@ function NoodleTheFonts() {
         </div>
         <IconButton name="User" aria-label="Account" />
       </section>
-      <Panel className="Preview" icon={<PiTextAaBold />}>
-        <Title>
-          <div className="Row">
-            <p className="HeaderText">Preview</p>
-            <IconButton name="FileSvg" aria-label="Download SVG" onClick={() => settings.savePreview("svg")} />
-            <IconButton name="FilePng" aria-label="Download PNG" onClick={() => settings.savePreview("png")} />
-          </div>
-        </Title>
-        <Body>
+      <Panel
+        className="Preview"
+        label="Preview"
+        icon={<BaseIcon name="TextAa" weight="bold" size="sm" />}
+        tooltip="A live preview of the current noodle."
+        actions={<>
+          <IconButton name="FileSvg" size="sm" aria-label="Download SVG" onClick={() => settings.savePreview("svg")} />
+          <IconButton name="FilePng" size="sm" aria-label="Download PNG" onClick={() => settings.savePreview("png")} />
+        </>}
+      >
           {/* {settings.seedArray.join(", ")} */}
           <SvgDownloadable fileName={`${settings.tabName}Noodle`} pngScale={5} emitter={settings.events}><FontNoodleSVG
             words={words}
@@ -76,21 +78,24 @@ function NoodleTheFonts() {
             gap={settings.gap}
             lineSpacing={settings.lineSpacing}
             seedArray={settings.seedArray}
-          /></SvgDownloadable></Body>
+          /></SvgDownloadable>
       </Panel>
       <section className="PanelColumn">
-        <Panel icon={<PiGearBold />} isIconAIconButton={true}>
-          <Title>Noodle</Title>
-          <Body>
+        <Panel
+          label="Noodle"
+          icon={<BaseIcon name="Gear" weight="bold" size="sm" />}
+          tooltip="Name or delete this noodle preset."
+        >
             <section className="controls">
               <FormInput label="Preset Name" defaultValue={settings.tabName} onChange={v => settings.setTabName(v)} />
               <Button leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
             </section>
-          </Body>
         </Panel>
-        <Panel icon={<PiTextAaBold />} isIconAIconButton={true}>
-          <Title>Text</Title>
-          <Body>
+        <Panel
+          label="Text"
+          icon={<BaseIcon name="TextAa" weight="bold" size="sm" />}
+          tooltip="The lines of text the noodle draws."
+        >
             <section className="controls">
               <section className="Row">
                 <InputNumeric
@@ -112,11 +117,12 @@ function NoodleTheFonts() {
                 />
               )}
             </section>
-          </Body>
         </Panel>
-        <Panel icon={<PiPaletteBold />} isIconAIconButton={true}>
-          <Title>Colors</Title>
-          <Body>
+        <Panel
+          label="Colors"
+          icon={<BaseIcon name="Palette" weight="bold" size="sm" />}
+          tooltip="Background, seed, palette and contrast settings."
+        >
             <section className="controls">
               <div className="Row">
                 <SwatchPicker color={settings.bgColor} setColor={(v) => settings.setBgColor(v)} />
@@ -143,41 +149,20 @@ function NoodleTheFonts() {
                 }}
                 showClear={false}
               />
-              <Accordion
-                title="Complex Settings"
-                body={
-                    <div className="controls" style={{ gap: "0px" }}>
-                      <div>
-                        <p>Background Contrast Ratio</p>
-                        <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
-                      </div>
-                      <div>
-                        <p>Available Colors:</p>
-                        <ColorSwatchPicker
-                          className='colorSwatchPicker'
-                          ariaLabel="Available colors"
-                          columns={4}
-                          size="sm"
-                          options={colorPalette[1].map((color, i) => ({
-                            value: `${i}-${color}`,
-                            color,
-                            ariaLabel: color,
-                            isDisabled: chroma.contrast(bgColor, color) <= bgContrast,
-                          }))}
-                        />
-                      </div>
-                      <div>
-                        <p>Letter Contrast Ratio</p>
-                        <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
-                      </div></div>
-                }
-              />
+              <Button
+                variant={showComplex ? "primary" : "secondary"}
+                rightIcon={<BaseIcon name={showComplex ? "CaretLeft" : "CaretRight"} size="xs" />}
+                onPress={() => setShowComplex(!showComplex)}
+              >
+                Complex Settings
+              </Button>
             </section>
-          </Body>
         </Panel>
-        <Panel icon={<PiSlidersHorizontalBold />} isIconAIconButton={true}>
-          <Title>Formatting</Title>
-          <Body>
+        <Panel
+          label="Formatting"
+          icon={<BaseIcon name="SlidersHorizontal" weight="bold" size="sm" />}
+          tooltip="Letter height and spacing."
+        >
             <section className="controls">
               <div>
                 <p className="figtree-fonting">Height (px)</p>
@@ -192,9 +177,44 @@ function NoodleTheFonts() {
                 <Slider min={1} max={50} step={0.1} onChange={v => settings.setLineSpacing(v)} value={settings.lineSpacing} />
               </div>
             </section>
-          </Body>
         </Panel>
       </section>
+      {showComplex && (
+        <section className="PanelColumn">
+          <Panel
+            label="Complex Settings"
+            icon={<BaseIcon name="Faders" weight="bold" size="sm" />}
+            tooltip="Contrast limits for the palette."
+            actions={<IconButton name="X" size="sm" aria-label="Close complex settings" onClick={() => setShowComplex(false)} />}
+          >
+            <div className="controls">
+              <div>
+                <p className="figtree-fonting">Background Contrast Ratio</p>
+                <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
+              </div>
+              <div>
+                <p className="figtree-fonting">Available Colors</p>
+                <ColorSwatchPicker
+                  className="colorSwatchPicker"
+                  ariaLabel="Available colors"
+                  columns={4}
+                  size="sm"
+                  options={colorPalette[1].map((color, i) => ({
+                    value: `${i}-${color}`,
+                    color,
+                    ariaLabel: color,
+                    isDisabled: chroma.contrast(bgColor, color) <= bgContrast,
+                  }))}
+                />
+              </div>
+              <div>
+                <p className="figtree-fonting">Letter Contrast Ratio</p>
+                <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
+              </div>
+            </div>
+          </Panel>
+        </section>
+      )}
     </div>
   </>)
 }
