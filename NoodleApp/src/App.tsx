@@ -180,7 +180,7 @@ function NoodleTheFonts() {
           tooltip="The lines of text the noodle draws."
         >
             <section className="controls">
-              <section className="Row">
+              <div className="FullWidthNumeric">
                 <InputNumeric
                   label="Number of Lines"
                   value={settings.lines}
@@ -188,7 +188,7 @@ function NoodleTheFonts() {
                   minValue={1}
                   showStepper={true}
                 />
-              </section>
+              </div>
               {words.map((e, i) =>
                 <FormInput
                   key={i}

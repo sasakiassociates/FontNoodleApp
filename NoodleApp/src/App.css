@@ -133,6 +133,15 @@ body {
   min-width: 0;
 }
 
+.FullWidthNumeric > * {
+  width: 100%;
+}
+
+.FullWidthNumeric .sds-form-input {
+  flex: 1;
+  min-width: 0;
+}
+
 .TextDiv {
   display: flex;
   flex-direction: column;
@@ -174,8 +183,4 @@ section .figtree-fonting {
 
 [role="button"] {
   cursor: pointer;
-}
-
-.sds-color-picker__trigger-swatch {
-    border: 2px solid #f2f5fa !important;
 }
