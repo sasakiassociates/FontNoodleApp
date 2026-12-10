@@ -64,8 +64,23 @@ body {
   justify-content: center;
 }
 
-.Preview .sds-panel__body > * {
+.Preview .sds-panel__body {
+  position: relative;
+}
+
+.Preview .sds-panel__body > :not(.PreviewHint) {
   margin: auto;
+}
+
+.PreviewHint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  pointer-events: none;
 }
 
 .PanelColumn {
@@ -159,4 +174,8 @@ section .figtree-fonting {
 
 [role="button"] {
   cursor: pointer;
+}
+
+.sds-color-picker__trigger-swatch {
+    border: 2px solid #f2f5fa !important;
 }

@@ -2,11 +2,9 @@ import { FontNoodleSVG } from './FontNoodle/FontNoodle.tsx'
 import "./App.css"
 import { mainFile, undoManager } from "./DataStorage.ts"
 import { observer } from "mobx-react-lite"
-import { useState } from "react"
 import { Button, BaseIcon, NotificationIndicator, IconButton, Slider, FormInput, InputNumeric, FormInputDropdown, ColorPicker, ColorSwatchPicker, Panel } from "@sasakiassociates/powder-ds-components"
 import { PiPlusBold } from "react-icons/pi"
 import { colorPalettes } from './FontNoodle/Storage.tsx'
-import { SwatchPicker } from './SwatchPicker.tsx'
 import chroma from "chroma-js"
 import { SvgDownloadable } from './SVGExport.tsx'
 
@@ -15,7 +13,6 @@ function NoodleTheFonts() {
   const now = new Date();
   const settings = mainFile.activeSettings
   const { words, bgColor, seed, bgContrast, letterContrast, colorPalette, padding } = settings
-  const [showComplex, setShowComplex] = useState(false)
   return (<>
     <div className="TopBar">
       <div className="Row">
@@ -79,6 +76,12 @@ function NoodleTheFonts() {
             lineSpacing={settings.lineSpacing}
             seedArray={settings.seedArray}
           /></SvgDownloadable>
+          <div className="PreviewHint">
+            <BaseIcon name="Lightbulb" size="sm" />
+            <div className="TextDiv">
+              <p className="figtree-fonting">Click on a letter to change only its colors. Shift+click to undo.</p>
+            </div>
+          </div>
       </Panel>
       <section className="PanelColumn">
         <Panel
@@ -88,9 +91,89 @@ function NoodleTheFonts() {
         >
             <section className="controls">
               <FormInput label="Preset Name" defaultValue={settings.tabName} onChange={v => settings.setTabName(v)} />
-              <Button leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
+              <Button style={{ alignSelf: "center" }} leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
             </section>
         </Panel>
+        <Panel
+          label="Colors"
+          icon={<BaseIcon name="Palette" weight="bold" size="sm" />}
+          tooltip="Background, seed, palette and contrast settings."
+        >
+            <section className="controls">
+              <div className="Row">
+                <ColorPicker defaultValue={settings.bgColor} onChange={(v) => settings.setBgColor(v)} />
+                <FormInput name="Background Color" onChange={v => settings.setBgColor(v)} defaultValue={bgColor} label="Background Color" />
+                <Button onPress={() => settings.setBgColor(chroma.random().hex())}>Random</Button>
+              </div>
+              <section className="Row">
+                <FormInput onChange={v => settings.setSeed(v)} defaultValue={seed} label="Seed" />
+                <Button onPress={() => settings.setSeed(Math.floor(Math.random() * 1000000))}>Randomise Seed</Button>
+              </section>
+              <FormInputDropdown
+                label="Palette"
+                items={colorPalettes.map(([name]) => ({ id: name, label: name }))}
+                selectedKey={colorPalette[0]}
+                onSelectionChange={(key) => {
+                  const palette = colorPalettes.find(([name]) => name === key)
+                  if (palette) settings.setColorPalette([String(key), palette[1]])
+                }}
+                showClear={false}
+              />
+            </section>
+        </Panel>
+        <Panel
+          label="Complex Settings"
+          icon={<BaseIcon name="Faders" weight="bold" size="sm" />}
+          tooltip="Contrast limits for the palette."
+        >
+          <div className="controls">
+            <div>
+              <p className="figtree-fonting">Background Contrast Ratio</p>
+              <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
+            </div>
+            <div>
+              <p className="figtree-fonting">Available Colors</p>
+              <ColorSwatchPicker
+                className="colorSwatchPicker"
+                ariaLabel="Available colors"
+                columns={6}
+                size="sm"
+                options={colorPalette[1].map((color, i) => ({
+                  value: `${i}-${color}`,
+                  color,
+                  ariaLabel: color,
+                  isDisabled: chroma.contrast(bgColor, color) <= bgContrast,
+                }))}
+              />
+            </div>
+            <div>
+              <p className="figtree-fonting">Letter Contrast Ratio</p>
+              <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
+            </div>
+          </div>
+        </Panel>
+        <Panel
+          label="Formatting"
+          icon={<BaseIcon name="SlidersHorizontal" weight="bold" size="sm" />}
+          tooltip="Letter height and spacing."
+        >
+            <section className="controls">
+              <div>
+                <p className="figtree-fonting">Height (px)</p>
+                <Slider value={settings.height} min={10} max={200} step={1} onChange={v => settings.setHeight(v)} />
+              </div>
+              <div>
+                <p className="figtree-fonting">Letter Spacing (%)</p>
+                <Slider min={0.01} max={1} step={0.001} onChange={v => settings.setGap(v)} value={settings.gap} />
+              </div>
+              <div>
+                <p className="figtree-fonting">Line Spacing (px)</p>
+                <Slider min={1} max={50} step={0.1} onChange={v => settings.setLineSpacing(v)} value={settings.lineSpacing} />
+              </div>
+            </section>
+        </Panel>
+      </section>
+      <section className="PanelColumn">
         <Panel
           label="Text"
           icon={<BaseIcon name="TextAa" weight="bold" size="sm" />}
@@ -118,103 +201,7 @@ function NoodleTheFonts() {
               )}
             </section>
         </Panel>
-        <Panel
-          label="Colors"
-          icon={<BaseIcon name="Palette" weight="bold" size="sm" />}
-          tooltip="Background, seed, palette and contrast settings."
-        >
-            <section className="controls">
-              <div className="Row">
-                <SwatchPicker color={settings.bgColor} setColor={(v) => settings.setBgColor(v)} />
-                <ColorPicker defaultValue={settings.bgColor} onChange={(v) => settings.setBgColor(v)} />
-                <FormInput name="Background Color" onChange={v => settings.setBgColor(v)} defaultValue={bgColor} label="Background Color" />
-                <Button onPress={() => settings.setBgColor(chroma.random().hex())}>Random</Button>
-              </div>
-              <section className="Row">
-                <FormInput onChange={v => settings.setSeed(v)} defaultValue={seed} label="Seed" />
-                <Button onPress={() => settings.setSeed(Math.floor(Math.random() * 1000000))}>Randomise Seed</Button>
-              </section>
-              <div className="Row" style={{ maxWidth: "300px", flexWrap: "wrap" }}>
-                <BaseIcon name="Lightbulb" size="sm" />
-                <div className="TextDiv"><p className="figtree-fonting">Click on a letter to change only its colors.</p>
-                  <p className="figtree-fonting">Shift+click to undo.</p></div>
-              </div>
-              <FormInputDropdown
-                label="Palette"
-                items={colorPalettes.map(([name]) => ({ id: name, label: name }))}
-                selectedKey={colorPalette[0]}
-                onSelectionChange={(key) => {
-                  const palette = colorPalettes.find(([name]) => name === key)
-                  if (palette) settings.setColorPalette([String(key), palette[1]])
-                }}
-                showClear={false}
-              />
-              <Button
-                variant={showComplex ? "primary" : "secondary"}
-                rightIcon={<BaseIcon name={showComplex ? "CaretLeft" : "CaretRight"} size="xs" />}
-                onPress={() => setShowComplex(!showComplex)}
-              >
-                Complex Settings
-              </Button>
-            </section>
-        </Panel>
-        <Panel
-          label="Formatting"
-          icon={<BaseIcon name="SlidersHorizontal" weight="bold" size="sm" />}
-          tooltip="Letter height and spacing."
-        >
-            <section className="controls">
-              <div>
-                <p className="figtree-fonting">Height (px)</p>
-                <Slider value={settings.height} min={10} max={200} step={1} onChange={v => settings.setHeight(v)} />
-              </div>
-              <div>
-                <p className="figtree-fonting">Letter Spacing (%)</p>
-                <Slider min={0.01} max={1} step={0.001} onChange={v => settings.setGap(v)} value={settings.gap} />
-              </div>
-              <div>
-                <p className="figtree-fonting">Line Spacing (px)</p>
-                <Slider min={1} max={50} step={0.1} onChange={v => settings.setLineSpacing(v)} value={settings.lineSpacing} />
-              </div>
-            </section>
-        </Panel>
       </section>
-      {showComplex && (
-        <section className="PanelColumn">
-          <Panel
-            label="Complex Settings"
-            icon={<BaseIcon name="Faders" weight="bold" size="sm" />}
-            tooltip="Contrast limits for the palette."
-            actions={<IconButton name="X" size="sm" aria-label="Close complex settings" onClick={() => setShowComplex(false)} />}
-          >
-            <div className="controls">
-              <div>
-                <p className="figtree-fonting">Background Contrast Ratio</p>
-                <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setBgContrast(v)} value={bgContrast} />
-              </div>
-              <div>
-                <p className="figtree-fonting">Available Colors</p>
-                <ColorSwatchPicker
-                  className="colorSwatchPicker"
-                  ariaLabel="Available colors"
-                  columns={4}
-                  size="sm"
-                  options={colorPalette[1].map((color, i) => ({
-                    value: `${i}-${color}`,
-                    color,
-                    ariaLabel: color,
-                    isDisabled: chroma.contrast(bgColor, color) <= bgContrast,
-                  }))}
-                />
-              </div>
-              <div>
-                <p className="figtree-fonting">Letter Contrast Ratio</p>
-                <Slider min={1} max={4.5} step={0.01} onChange={v => settings.setLetterContrast(v)} value={letterContrast} />
-              </div>
-            </div>
-          </Panel>
-        </section>
-      )}
     </div>
   </>)
 }
