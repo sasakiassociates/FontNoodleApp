@@ -133,3 +133,6 @@ p {
 section .figtree-fonting {
   font-family: "Figtree", sans-serif;
 }
+.colorSwatchPicker{
+    align-self: center;
+}

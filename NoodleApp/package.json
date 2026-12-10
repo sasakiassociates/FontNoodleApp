@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sasakiassociates/powder-ds-components": "1.0.1",
     "@strategies/react-events": "^1.0.1",
     "@strategies/ui": "^2.21.10",
     "chroma-js": "^3.2.0",
