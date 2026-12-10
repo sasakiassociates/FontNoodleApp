@@ -62,26 +62,26 @@ function NoodleTheFonts() {
           <IconButton name="FilePng" size="sm" aria-label="Download PNG" onClick={() => settings.savePreview("png")} />
         </>}
       >
-          {/* {settings.seedArray.join(", ")} */}
-          <SvgDownloadable fileName={`${settings.tabName}Noodle`} pngScale={5} emitter={settings.events}><FontNoodleSVG
-            words={words}
-            colorPalette={colorPalette[1]}
-            seed={seed}
-            bgColor={bgColor}
-            padding={padding}
-            bgContrast={bgContrast}
-            letterContrast={letterContrast}
-            height={settings.height}
-            gap={settings.gap}
-            lineSpacing={settings.lineSpacing}
-            seedArray={settings.seedArray}
-          /></SvgDownloadable>
-          <div className="PreviewHint">
-            <BaseIcon name="Lightbulb" size="sm" />
-            <div className="TextDiv">
-              <p className="figtree-fonting">Click on a letter to change only its colors. Shift+click to undo.</p>
-            </div>
+        {/* {settings.seedArray.join(", ")} */}
+        <SvgDownloadable fileName={`${settings.tabName}Noodle`} pngScale={5} emitter={settings.events}><FontNoodleSVG
+          words={words}
+          colorPalette={colorPalette[1]}
+          seed={seed}
+          bgColor={bgColor}
+          padding={padding}
+          bgContrast={bgContrast}
+          letterContrast={letterContrast}
+          height={settings.height}
+          gap={settings.gap}
+          lineSpacing={settings.lineSpacing}
+          seedArray={settings.seedArray}
+        /></SvgDownloadable>
+        <div className="PreviewHint">
+          <BaseIcon name="Lightbulb" size="sm" />
+          <div className="TextDiv">
+            <p className="figtree-fonting">Click on a letter to change only its colors. Shift+click to undo.</p>
           </div>
+        </div>
       </Panel>
       <section className="PanelColumn">
         <Panel
@@ -89,37 +89,37 @@ function NoodleTheFonts() {
           icon={<BaseIcon name="Gear" weight="bold" size="sm" />}
           tooltip="Name or delete this noodle preset."
         >
-            <section className="controls">
-              <FormInput label="Preset Name" defaultValue={settings.tabName} onChange={v => settings.setTabName(v)} />
-              <Button style={{ alignSelf: "center" }} leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
-            </section>
+          <section className="controls">
+            <FormInput label="Preset Name" defaultValue={settings.tabName} onChange={v => settings.setTabName(v)} />
+            <Button style={{ alignSelf: "center" }} leftIcon={<BaseIcon name="Trash" weight="bold" variant="inverse" />} semantics="alert" isDisabled={mainFile.settings.length === 1} onPress={() => { mainFile.settings[mainFile.activeIndex].remove(); mainFile.settings.map((_, i) => { mainFile.setActiveIndex(i); mainFile.settings[mainFile.activeIndex].save("FontNoodle") }); mainFile.setActiveIndex(0) }}>Delete Noodle</Button>
+          </section>
         </Panel>
         <Panel
           label="Colors"
           icon={<BaseIcon name="Palette" weight="bold" size="sm" />}
           tooltip="Background, seed, palette and contrast settings."
         >
-            <section className="controls">
-              <div className="Row">
-                <ColorPicker defaultValue={settings.bgColor} onChange={(v) => settings.setBgColor(v)} />
-                <FormInput name="Background Color" onChange={v => settings.setBgColor(v)} defaultValue={bgColor} label="Background Color" />
-                <Button onPress={() => settings.setBgColor(chroma.random().hex())}>Random</Button>
-              </div>
-              <section className="Row">
-                <FormInput onChange={v => settings.setSeed(v)} defaultValue={seed} label="Seed" />
-                <Button onPress={() => settings.setSeed(Math.floor(Math.random() * 1000000))}>Randomise Seed</Button>
-              </section>
-              <FormInputDropdown
-                label="Palette"
-                items={colorPalettes.map(([name]) => ({ id: name, label: name }))}
-                selectedKey={colorPalette[0]}
-                onSelectionChange={(key) => {
-                  const palette = colorPalettes.find(([name]) => name === key)
-                  if (palette) settings.setColorPalette([String(key), palette[1]])
-                }}
-                showClear={false}
-              />
+          <section className="controls">
+            <div className="Row">
+              <ColorPicker value={settings.bgColor} onChange={(v) => settings.setBgColor(v)} />
+              <FormInput name="Background Color" onChange={v => settings.setBgColor(v)} defaultValue={bgColor} label="Background Color" />
+              <Button onPress={() => settings.setBgColor(chroma.random().hex())}>Random</Button>
+            </div>
+            <section className="Row">
+              <FormInput onChange={v => settings.setSeed(v)} defaultValue={seed} label="Seed" />
+              <Button onPress={() => settings.setSeed(Math.floor(Math.random() * 1000000))}>Randomise Seed</Button>
             </section>
+            <FormInputDropdown
+              label="Palette"
+              items={colorPalettes.map(([name]) => ({ id: name, label: name }))}
+              selectedKey={colorPalette[0]}
+              onSelectionChange={(key) => {
+                const palette = colorPalettes.find(([name]) => name === key)
+                if (palette) settings.setColorPalette([String(key), palette[1]])
+              }}
+              showClear={false}
+            />
+          </section>
         </Panel>
         <Panel
           label="Complex Settings"
@@ -157,20 +157,26 @@ function NoodleTheFonts() {
           icon={<BaseIcon name="SlidersHorizontal" weight="bold" size="sm" />}
           tooltip="Letter height and spacing."
         >
-            <section className="controls">
-              <div>
-                <p className="figtree-fonting">Height (px)</p>
-                <Slider value={settings.height} min={10} max={200} step={1} onChange={v => settings.setHeight(v)} />
-              </div>
-              <div>
-                <p className="figtree-fonting">Letter Spacing (%)</p>
-                <Slider min={0.01} max={1} step={0.001} onChange={v => settings.setGap(v)} value={settings.gap} />
-              </div>
-              <div>
-                <p className="figtree-fonting">Line Spacing (px)</p>
-                <Slider min={1} max={50} step={0.1} onChange={v => settings.setLineSpacing(v)} value={settings.lineSpacing} />
-              </div>
-            </section>
+          <section className="controls">
+            <div>
+              <p className="figtree-fonting">Height (px)</p>
+              <Slider value={settings.height} min={10} max={200} step={1} onChange={v => settings.setHeight(v)} />
+            </div>
+            <div>
+              <p className="figtree-fonting">Letter Spacing (%)</p>
+              <Slider
+                min={1}
+                max={100}
+                step={0.1}
+                value={settings.gap * 100}
+                onChange={v => settings.setGap(v / 100)}
+              />
+            </div>
+            <div>
+              <p className="figtree-fonting">Line Spacing (px)</p>
+              <Slider min={1} max={50} step={0.1} onChange={v => settings.setLineSpacing(v)} value={settings.lineSpacing} />
+            </div>
+          </section>
         </Panel>
       </section>
       <section className="PanelColumn">
@@ -179,27 +185,27 @@ function NoodleTheFonts() {
           icon={<BaseIcon name="TextAa" weight="bold" size="sm" />}
           tooltip="The lines of text the noodle draws."
         >
-            <section className="controls">
-              <div className="FullWidthNumeric">
-                <InputNumeric
-                  label="Number of Lines"
-                  value={settings.lines}
-                  onChange={v => settings.setLines(v)}
-                  minValue={1}
-                  showStepper={true}
-                />
-              </div>
-              {words.map((e, i) =>
-                <FormInput
-                  key={i}
-                  type="text"
-                  onChange={v => settings.setWord(i, v)}
-                  defaultValue={e}
-                  label={i === 0 ? "Preview Text" : ""}
-                  supportingTitle={`Line ${i + 1}`}
-                />
-              )}
-            </section>
+          <section className="controls">
+            <div className="FullWidthNumeric">
+              <InputNumeric
+                label="Number of Lines"
+                value={settings.lines}
+                onChange={v => settings.setLines(v)}
+                minValue={1}
+                showStepper={true}
+              />
+            </div>
+            {words.map((e, i) =>
+              <FormInput
+                key={i}
+                type="text"
+                onChange={v => settings.setWord(i, v)}
+                defaultValue={e}
+                label={i === 0 ? "Preview Text" : ""}
+                supportingTitle={`Line ${i + 1}`}
+              />
+            )}
+          </section>
         </Panel>
       </section>
     </div>
