@@ -1,0 +1,66 @@
+# Builds NoodleApp and publishes it to GitHub Pages:
+#   https://sasakiassociates.github.io/FontNoodleApp/
+# Runs on every push to the branches listed below, or manually from
+# the Actions tab ("Run workflow" -> pick any branch).
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches:
+      - ns/implementation-of-DS2-components
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read      # needed to install @sasakiassociates/powder-ds-* from GitHub Packages
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NoodleApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10   # match `pnpm --version` on your machine
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: NoodleApp/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: '@sasakiassociates'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        # --base makes asset URLs work under /FontNoodleApp/ on Pages,
+        # without changing vite.config.ts (local dev is unaffected)
+        run: pnpm exec tsc -b && pnpm exec vite build --base=/FontNoodleApp/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: NoodleApp/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
