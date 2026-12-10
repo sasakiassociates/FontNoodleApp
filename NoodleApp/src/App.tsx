@@ -3,7 +3,7 @@ import "./App.css"
 import { mainFile, undoManager } from "./DataStorage.ts"
 import { observer } from "mobx-react-lite"
 import { Button, BaseIcon, NotificationIndicator, IconButton, Slider, FormInput, InputNumeric, FormInputDropdown, ColorPicker, ColorSwatchPicker, Accordion } from "@sasakiassociates/powder-ds-components"
-import { AccordionStandard, Body, Panel, Title } from '@strategies/ui'
+import { Body, Panel, Title } from '@strategies/ui'
 import { PiGearBold, PiPaletteBold, PiPlusBold, PiSlidersHorizontalBold, PiTextAaBold } from "react-icons/pi"
 import { colorPalettes } from './FontNoodle/Storage.tsx'
 import { SwatchPicker } from './SwatchPicker.tsx'
